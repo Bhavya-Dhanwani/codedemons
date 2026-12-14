@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { useReveal } from '../../hooks/useMotion'
 
-type Props = { text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; className?: string; delay?: number }
+type Props = { text: string; as?: 'h1' | 'h2' | 'h3' | 'p' | 'span'; className?: string; delay?: number }
 
 /** Words slide up out of a mask when scrolled into view. */
 export function Reveal({ text, as: Tag = 'h2', className = '', delay = 0 }: Props) {

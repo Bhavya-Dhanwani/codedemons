@@ -1,3 +1,4 @@
+import { useSeo } from '../../../shared/hooks/useSeo'
 import { FeaturedWork } from '../../work/ui/FeaturedWork'
 import { Hero } from './Hero'
 import { Manifesto, Stats, WordMarquee } from './Intro'
@@ -10,6 +11,7 @@ import { Faq } from './Faq'
 import { Cta } from './Cta'
 
 export default function HomePage() {
+  useSeo()
   return (
     <main>
       <Hero />

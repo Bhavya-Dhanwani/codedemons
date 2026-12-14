@@ -16,10 +16,12 @@ export function Hero() {
         <span>Est. 2026, India</span>
       </div>
       <div className="hero-title">
-        {ready && <>
-          <Reveal as="h1" text="Possessed" className="display" />
-          <Reveal as="h1" text="by craft." className="display accent-line" delay={0.15} />
-        </>}
+        <h1 aria-label="Possessed by craft.">
+          {ready && <>
+            <Reveal as="span" text="Possessed" className="display" />
+            <Reveal as="span" text="by craft." className="display accent-line" delay={0.15} />
+          </>}
+        </h1>
       </div>
       <div className="hero-foot">
         <p>We are <b>codedemons</b>, a two person studio that designs and builds websites people cannot stop scrolling.</p>

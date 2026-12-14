@@ -1,3 +1,4 @@
+import { useSeo } from '../../../../shared/hooks/useSeo'
 import { ScrubText } from '../../../../shared/components/motion/ScrubText'
 import { NotFoundView } from '../../../not-found/ui/NotFoundView'
 import { useProjectPage } from '../../hooks/useProjectPage'
@@ -11,6 +12,12 @@ import { NextProject } from './NextProject'
 
 export default function ProjectPage() {
   const pj = useProjectPage()
+  const project = pj.state === 'ready' ? pj.p : null
+  useSeo(project ? {
+    title: `${project.name}${project.kind ? `: ${project.kind}` : ''} | codedemons`,
+    description: project.intro || undefined,
+    path: `/work/${project.slug}`,
+  } : pj.state === 'missing' ? { title: 'Page not found | codedemons', noindex: true } : undefined)
   if (pj.state === 'loading') return <main className="pj pj-msg"><p className="mono">Loading</p></main>
   if (pj.state === 'missing') return <NotFoundView title="This project went back into the dark." action={{ href: '/work', label: 'See all work' }} />
 

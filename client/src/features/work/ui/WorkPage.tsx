@@ -1,3 +1,4 @@
+import { useSeo } from '../../../shared/hooks/useSeo'
 import { Reveal } from '../../../shared/components/motion/Reveal'
 import { useWorkPage } from '../hooks/useWorkPage'
 import { FilterBar } from './FilterBar'
@@ -6,6 +7,11 @@ import { WorkIndex } from './WorkIndex'
 
 export default function WorkPage() {
   const w = useWorkPage()
+  useSeo({
+    title: 'Our Work: Websites, Web Apps & 3D Projects | codedemons',
+    description: 'Case studies from codedemons: websites, web apps and 3D experiences we designed and built.',
+    path: '/work',
+  })
   return (
     <main className="wp" ref={w.ref}>
       <header className="wp-head">

@@ -1,0 +1,11 @@
+{
+  "name": "codedemons",
+  "short_name": "codedemons",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f2f1ed",
+  "theme_color": "#f2f1ed",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
