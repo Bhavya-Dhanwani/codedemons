@@ -29,6 +29,8 @@ function adminMiddleware(req: Request, res: Response, next: NextFunction) {
     // the token must carry the admin role
     if (typeof decoded === "string" || decoded.role !== "admin") throw new Forbidden("Admin only.");
 
+    res.locals.admin = decoded.email; // for the delete log
+
     next();
 
 }

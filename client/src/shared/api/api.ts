@@ -10,6 +10,13 @@ let tokenOf: (s: Scope) => string | null = () => null
 let onExpired: (s: Scope) => void = () => {}
 export const connectAuth = (get: typeof tokenOf, expired: typeof onExpired) => { tokenOf = get; onExpired = expired }
 
+/** A random id this browser keeps, so the delete log can tell devices apart. */
+const deviceId = () => {
+  let id = localStorage.getItem('cd-device')
+  if (!id) localStorage.setItem('cd-device', (id = crypto.randomUUID()))
+  return id
+}
+
 /** /admin/* calls carry the admin token, /portal/* calls the client token. */
 const scopeOf = (url = ''): Scope | null => (url.startsWith('/admin') ? 'admin' : url.startsWith('/portal') ? 'portal' : null)
 // a 401 from these means "wrong credentials", not "session expired"
@@ -21,6 +28,7 @@ http.interceptors.request.use((config) => {
   const scope = scopeOf(config.url)
   const token = scope && tokenOf(scope)
   if (token) config.headers.Authorization = `Bearer ${token}`
+  if (scope === 'admin') config.headers['X-Device-Id'] = deviceId()
   return config
 })
 

@@ -4,6 +4,7 @@ import AdminController from "./admin.controller.js";
 import adminMiddleware from "../../shared/middlewares/admin.middleware.js";
 import crmRouter from "./crm.router.js";
 import storageRouter from "./storage.router.js";
+import auditRouter from "./audit.router.js";
 
 // making the router
 const router = express.Router();
@@ -20,6 +21,9 @@ router.post("/login", adminController.login);
 
 // everything below requires an admin token
 router.use(adminMiddleware);
+
+// logs every delete below (and GET /deletions)
+router.use("/", auditRouter);
 
 /*
     @route GET|POST /api/admin/projects, PUT /api/admin/projects/order, PUT|DELETE /api/admin/projects/:id

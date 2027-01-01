@@ -63,6 +63,7 @@ export const router = createBrowserRouter([
       { path: 'projects', lazy: manager(PROJECTS) },
       { path: 'reviews', lazy: manager(REVIEWS) },
       { path: 'storage', lazy: page(() => import('../features/admin/ui/StoragePage')) },
+      { path: 'logs', lazy: page(() => import('../features/admin/ui/LogsPage')) },
     ],
   },
 

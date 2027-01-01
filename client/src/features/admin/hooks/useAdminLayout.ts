@@ -16,6 +16,7 @@ export function useAdminLayout() {
     { to: '/admin/projects', label: 'Portfolio', icon: 'grid', hint: 'Work shown on the public site' },
     { to: '/admin/reviews', label: 'Reviews', icon: 'star', hint: 'Video reviews shown on the public site' },
     { to: '/admin/storage', label: 'Storage', icon: 'folder', hint: 'Media accounts, bandwidth and moving files' },
+    { to: '/admin/logs', label: 'Delete log', icon: 'file', hint: 'Who deleted what, from which device and when' },
   ]
   return { signedIn, logout: useLogout('admin'), nav }
 }
