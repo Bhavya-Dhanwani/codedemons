@@ -8,7 +8,8 @@ import { Field } from '../../../shared/components/Field'
 import { PanelHead } from '../../../shared/components/PanelHead'
 
 type Account = { _id: string; name: string; provider: Provider; limitGB: number; active: boolean; percent: number; error: string; files: number }
-type Data = { threshold: number; accounts: Account[]; job: { running: boolean; to: string; done: number; total: number; errors: string[] } }
+type Data = { threshold: number; accounts: Account[]; job: Job }
+type Job = { running: boolean; to: string; done: number; total: number; errors: { file: string; reason: string }[] }
 
 const PROVIDERS = {
   imagekit: { label: 'ImageKit', limitGB: 20, hint: 'Dashboard > Developer options', fields: { publicKey: 'Public key', privateKey: 'Private key', urlEndpoint: 'URL endpoint (https://ik.imagekit.io/…)' } },
@@ -39,12 +40,7 @@ export default function StoragePage() {
         action={<Button onClick={() => act.mutate({ method: 'post', url: '/check' })} disabled={act.isPending}>Check usage</Button>}
       />
       <ErrorText onDismiss={act.reset}>{act.error?.message || list.error?.message}</ErrorText>
-      {job && (job.running || job.total > 0 || job.errors.length > 0) && (
-        <>
-          <Muted>{job.running ? 'Moving' : 'Moved'} {job.done} of {job.total} files to {job.to}{job.errors.length ? `, ${job.errors.length} failed` : ''}</Muted>
-          <ErrorText>{job.errors.slice(0, 3).join(' | ')}</ErrorText>
-        </>
-      )}
+      {job && <Progress job={job} />}
       {!data && <Loading />}
       <ol className="cp-list">
         {data?.accounts.map((a) => (
@@ -67,6 +63,32 @@ export default function StoragePage() {
       </ol>
       <AddAccount onAdded={() => qc.invalidateQueries({ queryKey: ['admin', 'storage'] })} />
     </section>
+  )
+}
+
+/** How the move is going; failures grouped by cause, file names tucked away. */
+function Progress({ job }: { job: Job }) {
+  if (!job.running && !job.total && !job.errors.length) return null
+  const causes = new Map<string, string[]>()
+  for (const e of job.errors) causes.set(e.reason, [...(causes.get(e.reason) ?? []), e.file])
+  return (
+    <div className="st-job" role="status">
+      <b>{job.running ? 'Moving files' : job.errors.length ? 'Move finished with problems' : 'Move finished'}</b>
+      <Muted>{job.done} of {job.total} moved to {job.to}{job.errors.length ? `, ${job.errors.length} failed` : ''}</Muted>
+      <progress value={job.done + job.errors.length} max={job.total || 1} />
+      {[...causes].map(([reason, files]) => (
+        <div key={reason} className="st-cause">
+          <p>{reason}</p>
+          {files.some(Boolean) && (
+            <details>
+              <summary>{files.length} {files.length === 1 ? 'file' : 'files'}</summary>
+              <ul>{files.map((f, k) => <li key={k}>{f}</li>)}</ul>
+            </details>
+          )}
+        </div>
+      ))}
+      {!job.running && job.errors.length > 0 && <Muted>Press "Move all files here" to retry. Files already moved are skipped.</Muted>}
+    </div>
   )
 }
 

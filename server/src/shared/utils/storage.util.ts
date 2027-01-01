@@ -19,8 +19,21 @@ async function call(url: string, init?: RequestInit) {
     const res = await fetch(url, { ...init, signal: AbortSignal.timeout(5 * 60 * 1000) });
     if (res.ok) return res;
     const body = await res.text().catch(() => "");
-    throw new Error(`${new URL(url).hostname} answered ${res.status}: ${body.slice(0, 200)}`);
+    let message = body;
+    try {
+        const j = JSON.parse(body);
+        message = j.error?.message ?? j.message ?? body;
+    } catch {
+        // not JSON: show the text as it came
+    }
+    throw new Error(`${new URL(url).hostname} answered ${res.status}: ${String(message).slice(0, 200)}`);
 }
+
+/** Why a file didn't move, in words an admin can act on. Same cause gives the same text, so the page can group them. */
+export const reason = (message: string) =>
+    /\b429\b/.test(message) ? "The old account is refusing downloads (429 Too Many Requests), usually because its limit is used up. Try again after the limit resets."
+        : /Error in loading \S+ - (.*)/.test(message) ? `The new account couldn't download the file from the old one (${/ - ([^-]*)$/.exec(message)?.[1] ?? "unknown error"}).`
+            : message;
 
 /** Every file stored on this account has a URL starting with this. */
 export const prefix = (a: Account) =>
@@ -158,7 +171,7 @@ async function copy(url: string, from: Account, to: Account) {
 
 // ---------- moving files ----------
 // ponytail: one job at a time, progress kept in memory; press the button again after a restart (done files are skipped)
-export const job = { running: false, to: "", done: 0, total: 0, errors: [] as string[] };
+export const job = { running: false, to: "", done: 0, total: 0, errors: [] as { file: string; reason: string }[] };
 
 /** Move every file that sits on another account onto `to`. Originals are left where they are. */
 export async function migrate(to: Account) {
@@ -176,12 +189,12 @@ export async function migrate(to: Account) {
                 await replaceUrl(url, await copy(url, from, to));
                 job.done++;
             } catch (e) {
-                job.errors.push(`${url.split("/").pop()}: ${(e as Error).message}`);
+                job.errors.push({ file: url.split("/").pop()!, reason: reason((e as Error).message) });
                 logger.error({ err: e, url }, "Moving a file failed");
             }
         }
     } catch (e) {
-        job.errors.push((e as Error).message);
+        job.errors.push({ file: "", reason: reason((e as Error).message) });
         logger.error({ err: e }, "Migration failed");
     } finally {
         job.running = false;
