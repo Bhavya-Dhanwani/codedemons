@@ -636,6 +636,17 @@ a:hover .roll > span + span { transform: translateY(0); }
   #root, .cp-toast { display: none !important; }
   .print-only { display: block; }
   .print-only .doc-paper { box-shadow: none; padding: 0; max-width: none; }
+  /* tighter than on screen, so a short agreement and its signatures fit on one sheet */
+  .print-only .doc-paper { font-size: 13px; line-height: 1.5; }
+  .print-only .doc-head { padding-bottom: 12px; margin-bottom: 16px; }
+  .print-only .doc-paper h2 { font-size: 26px; margin-bottom: 8px; }
+  .print-only .doc-paper h3 { font-size: 14px; margin: 14px 0 4px; }
+  .print-only .doc-paper p, .print-only .doc-paper ul { margin-bottom: 6px; }
+  .print-only .doc-paper li { margin-bottom: 0; }
+  .print-only .doc-sigs { grid-template-columns: 1fr 1fr; margin-top: 22px; padding-top: 14px; }
+  .print-only .doc-sig { gap: 3px; }
+  .print-only .doc-sig-img { height: 56px; }
+  .print-only .doc-sig-img img { max-height: 52px; }
 }
 
 /* ---------- signature pad ---------- */
