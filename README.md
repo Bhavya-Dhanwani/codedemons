@@ -7,7 +7,7 @@ Studio website, admin panel (content + CRM) and client portal.
 | `client/` | React app: public site, `/admin`, `/portal` | [client/README.md](client/README.md) |
 | `server/` | Express + MongoDB API | [server/README.md](server/README.md) |
 
-- **Media** (project images, videos, review videos, maintenance-page logos) is stored on **ImageKit only**. The browser uploads straight to ImageKit; the server only signs the upload. Uploads stop with a clear error until `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY` and `IMAGEKIT_URL_ENDPOINT` are set in `server/.env`. Nothing is written to the server's disk, so redeploys never lose files.
+- **Media** (project images, videos, review videos, maintenance-page logos) is stored on **ImageKit, Cloudinary or Cloudflare R2**. Add accounts under Admin > Storage. The browser uploads straight to the active account; the server only signs the upload. When the active account reaches 90% of its monthly bandwidth, the server switches to the next one and copies the files across (originals are left in place). The `IMAGEKIT_*` keys in `server/.env` are optional and become the first account. Nothing is written to the server's disk, so redeploys never lose files.
 - The **license system** below lets you switch a client's website off from the CRM, or let it go into maintenance automatically when they stop paying.
 
 ---

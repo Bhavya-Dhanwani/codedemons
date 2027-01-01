@@ -3,6 +3,7 @@ import express from "express";
 import AdminController from "./admin.controller.js";
 import adminMiddleware from "../../shared/middlewares/admin.middleware.js";
 import crmRouter from "./crm.router.js";
+import storageRouter from "./storage.router.js";
 
 // making the router
 const router = express.Router();
@@ -43,11 +44,11 @@ router.put("/reviews/:id", adminController.updateReview);
 router.delete("/reviews/:id", adminController.deleteReview);
 
 /*
-    @route GET /api/admin/imagekit-auth
-    @desc Short-lived signature for a direct browser upload to ImageKit. All media lives on ImageKit; files never touch this server.
+    @route GET|POST /api/admin/storage, POST /api/admin/storage/:id/activate|migrate, GET /api/admin/upload-auth
+    @desc Media storage accounts and signed direct uploads. All media lives there; files never touch this server's disk.
     @access Admin
 */
-router.get("/imagekit-auth", adminController.imagekitAuth);
+router.use("/", storageRouter);
 
 /*
     @route /api/admin/crm/*, /api/admin/clients/*, /api/admin/invoices/*, /api/admin/docs/*

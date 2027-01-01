@@ -175,23 +175,6 @@ class AdminController {
         return Ok(res, "Order saved");
     };
 
-    // ---------- uploads ----------
-
-    // one-time signature so the admin browser can upload straight to ImageKit (private key never leaves the server)
-    imagekitAuth = async (req: Request, res: Response) => {
-        if (!env.IMAGEKIT_PUBLIC_KEY || !env.IMAGEKIT_PRIVATE_KEY || !env.IMAGEKIT_URL_ENDPOINT) {
-            throw new ApiError(503, "Uploads need ImageKit. Add IMAGEKIT_PUBLIC_KEY, IMAGEKIT_PRIVATE_KEY and IMAGEKIT_URL_ENDPOINT to server/.env.");
-        }
-        const token = crypto.randomUUID();
-        const expire = Math.floor(Date.now() / 1000) + 30 * 60;
-        const signature = crypto.createHmac("sha1", env.IMAGEKIT_PRIVATE_KEY).update(token + expire).digest("hex");
-        return Ok(res, "ImageKit upload auth", {
-            token, expire, signature,
-            publicKey: env.IMAGEKIT_PUBLIC_KEY,
-            folder: env.IMAGEKIT_FOLDER,
-        });
-    };
-
 }
 
 export default AdminController;

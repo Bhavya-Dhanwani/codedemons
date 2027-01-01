@@ -16,17 +16,15 @@ function applyMiddlewares(app: Express) {
 
     app.use(cors());
 
-    // ImageKit serves media and accepts direct uploads from the admin panel
-    const media = ["'self'", "data:", "blob:", "https://ik.imagekit.io"];
-    const endpoint = env.IMAGEKIT_URL_ENDPOINT && new URL(env.IMAGEKIT_URL_ENDPOINT).origin;
-    if (endpoint && !media.includes(endpoint)) media.push(endpoint);
+    // media accounts are added in the admin panel at runtime, so any https image / video host is allowed
+    const media = ["'self'", "data:", "blob:", "https:"];
 
     app.use(helmet({
         contentSecurityPolicy: {
             directives: {
                 imgSrc: media,
                 mediaSrc: media,
-                connectSrc: ["'self'", "https://upload.imagekit.io"],
+                connectSrc: ["'self'", "https://upload.imagekit.io", "https://api.cloudinary.com", "https://*.r2.cloudflarestorage.com"],
             },
         },
     }));

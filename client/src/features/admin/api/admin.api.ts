@@ -2,35 +2,32 @@ import axios, { type AxiosError, type AxiosProgressEvent } from 'axios'
 import { api } from '../../../shared/api/api'
 import type { Item } from '../config/resources'
 
-type IKAuth = { token: string; expire: number; signature: string; publicKey: string; folder: string }
-
-// ImageKit free plan caps; checked up front so the admin gets a clear message
-const IK_MAX = { image: 25, video: 100 } // MB
-const IK_UPLOAD = 'https://upload.imagekit.io/api/v1/files/upload'
+// from the server: `fields` = multipart POST (ImageKit, Cloudinary); without them a plain PUT (R2)
+type UploadAuth = { url: string; fields?: Record<string, string>; fileUrl?: string; maxMB: { image: number; video: number } }
 
 /**
- * Every upload goes straight from the browser to ImageKit; our server only signs the request
- * (and refuses with a clear message when ImageKit isn't configured). Returns the file's CDN URL.
+ * Every upload goes straight from the browser to the active storage account; our server only signs the request.
+ * Returns the file's public URL.
  */
 async function upload(file: File, onProgress: (p: number) => void) {
-  const ik = await api.get<IKAuth>('/admin/imagekit-auth')
+  const auth = await api.get<UploadAuth>('/admin/upload-auth', { name: file.name })
   const onUploadProgress = (e: AxiosProgressEvent) => { if (e.total) onProgress(e.loaded / e.total) }
-  const fd = new FormData()
   const kind = file.type.startsWith('video/') ? 'video' : 'image'
-  if (file.size > IK_MAX[kind] * 1024 * 1024) throw new Error(`Too big: ${kind}s can be up to ${IK_MAX[kind]} MB on the ImageKit free plan. Compress it first.`)
-  fd.append('fileName', file.name.replace(/[^\w.-]+/g, '-'))
-  fd.append('folder', ik.folder)
-  fd.append('useUniqueFileName', 'true')
-  fd.append('publicKey', ik.publicKey)
-  fd.append('signature', ik.signature)
-  fd.append('expire', String(ik.expire))
-  fd.append('token', ik.token)
-  fd.append('file', file)
+  if (file.size > auth.maxMB[kind] * 1024 * 1024) throw new Error(`Too big: ${kind}s can be up to ${auth.maxMB[kind]} MB on this storage account. Compress it first.`)
   try {
-    // plain axios: ImageKit is not our API, so no envelope and no token
-    return (await axios.post<{ url: string }>(IK_UPLOAD, fd, { onUploadProgress })).data.url
+    // plain axios: the storage service is not our API, so no envelope and no token
+    if (!auth.fields) {
+      await axios.put(auth.url, file, { headers: { 'Content-Type': file.type }, onUploadProgress })
+      return auth.fileUrl!
+    }
+    const fd = new FormData()
+    for (const [k, v] of Object.entries(auth.fields)) fd.append(k, v)
+    fd.append('file', file)
+    const { data } = await axios.post<{ url: string; secure_url?: string }>(auth.url, fd, { onUploadProgress })
+    return data.secure_url ?? data.url
   } catch (e) {
-    throw new Error((e as AxiosError<{ message?: string }>).response?.data?.message || 'Upload failed, check your connection')
+    const data = (e as AxiosError<{ message?: string; error?: { message?: string } }>).response?.data
+    throw new Error(data?.message || data?.error?.message || 'Upload failed, check your connection')
   }
 }
 
