@@ -640,6 +640,9 @@ a:hover .roll > span + span { transform: translateY(0); }
 .sign { display: grid; gap: 14px; }
 .sign-pad { position: relative; background: #fff; border: 1px dashed var(--muted); border-radius: 12px; }
 .sign-pad canvas { display: block; width: 100%; aspect-ratio: 10/3; touch-action: none; cursor: crosshair; }
+.sign-pad.type canvas { cursor: default; }
+.sign-pad.upload canvas { cursor: pointer; touch-action: auto; }
+.sign-modes, .sign-pick { justify-self: start; }
 .sign-hint { position: absolute; inset: 0; display: grid; place-items: center; color: #b5b4b0; pointer-events: none; }
 .sign-clear { position: absolute; top: 8px; right: 8px; padding: 6px 12px; }
 .sign-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
